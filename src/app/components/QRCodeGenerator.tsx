@@ -56,6 +56,58 @@ export default function QRCodeGenerator() {
   };
 
   /**
+   * Generates a new data URL that contains the original QR image
+   * with a simple text watermark appended at the bottom.
+   */
+  const generateWatermarkedDataUrl = (
+    baseDataUrl: string,
+    watermarkText: string
+  ): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const paddingY = 16; // space for the watermark
+          const canvas = document.createElement("canvas");
+          canvas.width = img.width;
+          canvas.height = img.height + paddingY;
+
+          const ctx = canvas.getContext("2d");
+          if (!ctx) {
+            reject(new Error("Canvas not supported"));
+            return;
+          }
+
+          // Draw white background
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          // Draw original QR image
+          ctx.drawImage(img, 0, 0);
+
+          // Draw watermark text at the bottom center
+          ctx.fillStyle = "#9CA3AF"; // Tailwind gray-400
+          ctx.textBaseline = "middle";
+          const fontSize = Math.max(10, Math.round(canvas.width * 0.04));
+          ctx.font = `${fontSize}px Arial, sans-serif`;
+          ctx.textAlign = "center";
+          ctx.fillText(
+            watermarkText,
+            canvas.width / 2,
+            img.height + paddingY / 2
+          );
+
+          resolve(canvas.toDataURL("image/png"));
+        } catch (e) {
+          reject(e);
+        }
+      };
+      img.onerror = reject;
+      img.src = baseDataUrl;
+    });
+  };
+
+  /**
    * Handles the print functionality
    * Uses the current window to print the QR code
    */
@@ -81,6 +133,9 @@ export default function QRCodeGenerator() {
         </div>
         <div style="margin-top: 10px; font-size: 12px; color: #000; word-break: break-all;">
           Content: ${inputText}
+        </div>
+        <div style="position: fixed; bottom: 12px; left: 0; right: 0; text-align: center; font-size: 10px; color: #9CA3AF;">
+          www.levantitsolution.com
         </div>
       </div>
     `;
@@ -148,12 +203,24 @@ export default function QRCodeGenerator() {
   const downloadQRCode = () => {
     if (!qrCodeDataUrl) return;
 
-    const link = document.createElement("a");
-    link.download = `qrcode-${Date.now()}.png`;
-    link.href = qrCodeDataUrl;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    generateWatermarkedDataUrl(qrCodeDataUrl, "www.levantitsolution.com")
+      .then((watermarked) => {
+        const link = document.createElement("a");
+        link.download = `qrcode-${Date.now()}.png`;
+        link.href = watermarked;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      })
+      .catch(() => {
+        // Fallback to original image if watermarking fails
+        const link = document.createElement("a");
+        link.download = `qrcode-${Date.now()}.png`;
+        link.href = qrCodeDataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      });
   };
 
   /**

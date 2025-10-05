@@ -23,23 +23,27 @@ A modern, free QR code generator built with Next.js 15. Generate QR codes for an
 ## 📦 Installation
 
 1. **Clone the repository**
+
    ```bash
    git clone https://github.com/yourusername/qrcode-generator.git
    cd qrcode-generator
    ```
 
 2. **Install dependencies**
+
    ```bash
    npm install
    ```
 
 3. **Install QR code library**
+
    ```bash
    npm install qrcode
    npm install @types/qrcode --save-dev
    ```
 
 4. **Run the development server**
+
    ```bash
    npm run dev
    ```
@@ -148,6 +152,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 👨‍💻 Author
 
 **Levant IT Solution**
+
 - Website: [https://www.levantit.com](https://www.levantit.com)
 - Email: info@levantit.com
 
@@ -175,6 +180,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 🐛 Bug Reports
 
 If you find a bug, please open an issue with:
+
 - Description of the bug
 - Steps to reproduce
 - Expected vs actual behavior
@@ -183,6 +189,7 @@ If you find a bug, please open an issue with:
 ## 💡 Feature Requests
 
 We welcome feature requests! Please open an issue with:
+
 - Description of the feature
 - Use case and benefits
 - Any mockups or examples
